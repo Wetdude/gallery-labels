@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery Label Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one calm column on a phone; entry form and list on the left, sheet preview on the right from 900px. */
+:root{
+  --bg:#f4f1ec; --card:#fffdf9; --ink:#23211e; --muted:#6d675f; --line:#ddd6cb;
+  --accent:#1f4e5f; --accent-ink:#ffffff; --warn:#a4452c;
+  --display:"Cormorant Garamond",Georgia,serif; --body:"Jost","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1b1a18; --card:#262421; --ink:#f0ece5; --muted:#a49d92; --line:#3a3731;
+  --accent:#6fb3c8; --accent-ink:#10242b; --warn:#e08a70; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#1b1a18; --card:#262421; --ink:#f0ece5; --muted:#a49d92; --line:#3a3731;
+  --accent:#6fb3c8; --accent-ink:#10242b; --warn:#e08a70; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body)}
+h1,h2{text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 56px;display:grid;gap:20px}
+header h1{font:italic 600 34px/1.1 var(--display)}
+header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.cols{display:grid;gap:20px;align-items:start}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.stack{display:grid;gap:20px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.card h2{font:600 17px/1.2 var(--body);margin-bottom:12px}
+.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+</style>
+<div class="wrap">
+  <header>
+    <h1>Gallery Label Maker</h1>
+    <p>Type each artwork in once. Pick a label size, then download an A4 sheet of labels ready to print on card and trim.</p>
+  </header>
+
+  <div class="cols">
+    <div class="stack">
+      <style>
+      .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .grid .full{grid-column:1/-1}
+      label{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--muted);min-width:0}
+      input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;min-height:42px}
+      input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      .check{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:42px}
+      .check input{width:20px;height:20px;accent-color:var(--accent)}
+      .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+      button{font:500 15px var(--body);border-radius:6px;padding:10px 16px;min-height:42px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+      button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+      button.small{min-height:36px;padding:6px 12px;font-size:14px}
+      button.danger{color:var(--warn)}
+      </style>
+      <section class="card" aria-labelledby="formH">
+        <h2 id="formH"><span id="formTitle">Add an artwork</span></h2>
+        <form id="form" autocomplete="off">
+          <div class="grid">
+            <label class="full" for="f-artist">Artist<input type="text" id="f-artist"></label>
+            <label class="full" for="f-title">Title<input type="text" id="f-title" required></label>
+            <label for="f-year">Year<input type="text" id="f-year" inputmode="numeric"></label>
+            <label for="f-price">Price<input type="text" id="f-price" placeholder="e.g. 1200 or POA"></label>
+            <label class="full" for="f-medium">Medium<input type="text" id="f-medium" placeholder="e.g. Oil on canvas"></label>
+            <label for="f-size">Size<input type="text" id="f-size" placeholder="e.g. 60 × 80 cm"></label>
+            <label for="f-copies">Copies<input type="number" id="f-copies" min="0" max="20" value="1"></label>
+            <label class="full" for="f-note">Extra line (optional)<input type="text" id="f-note" placeholder="e.g. Limited edition 12/50, framed"></label>
+            <div class="full check"><input type="checkbox" id="f-sold"><label for="f-sold" style="color:inherit;font-size:15px;font-weight:400">Sold (shows “Sold” instead of the price)</label></div>
+          </div>
+          <div class="btns">
+            <button type="submit" class="primary" id="saveBtn">Add to list</button>
+            <button type="button" id="cancelBtn" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <style>
+      .listhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+      .listhead h2{margin:0}
+      .count{font-size:13px;color:var(--muted)}
+      .rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+      .row{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+      .row.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+      .row .t{font-weight:600;overflow-wrap:anywhere}
+      .row .m{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+      .row .ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+      .row .cp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+      .row .cp input{width:64px;min-height:36px;padding:6px 8px}
+      .empty{padding:14px;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:8px}
+      .example{display:inline-block;font-size:12px;background:var(--line);color:var(--ink);border-radius:20px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+      </style>
+      <section class="card" aria-labelledby="listH">
+        <div class="listhead"><h2 id="listH">Artworks<span class="example" id="exTag" hidden>examples only, delete and add your own</span></h2><span class="count" id="count"></span></div>
+        <p class="note">Set copies to 0 to leave an artwork off the sheet. Your list is kept in this browser.</p>
+        <ul class="rows" id="rows"></ul>
+        <div class="btns"><button type="button" class="small danger" id="clearBtn">Clear all</button></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <style>
+      .opts{display:grid;gap:12px;grid-template-columns:1fr}
+      .previewbox{display:grid;place-items:center;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+      .previewbox canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+      .sheets{display:grid;gap:14px;margin-top:6px}
+      .sheets figure{margin:0;display:grid;gap:6px}
+      .sheets img{width:100%;height:auto;border:1px solid var(--line);background:#fff;border-radius:4px}
+      .sheets figcaption{font-size:13px;color:var(--muted)}
+      .status{font-size:14px;min-height:20px;margin-top:10px}
+      .status.err{color:var(--warn)}
+      .tips{margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+      .tips li{margin:3px 0}
+      </style>
+      <section class="card" aria-labelledby="sheetH">
+        <h2 id="sheetH">Label size and sheet</h2>
+        <div class="opts">
+          <label for="layout">Label size
+            <select id="layout">
+              <option value="std">Standard, 90 × 55 mm, 10 per sheet</option>
+              <option value="large">Large, 90 × 70 mm, 8 per sheet</option>
+              <option value="small">Small, 60 × 40 mm, 21 per sheet</option>
+            </select>
+          </label>
+        </div>
+        <p class="note" style="margin-top:12px">Preview of the selected artwork (tap an artwork in the list):</p>
+        <div class="previewbox"><canvas id="preview" aria-label="Label preview"></canvas></div>
+      </section>
+
+      <section class="card" aria-labelledby="dlH">
+        <h2 id="dlH">Print sheet</h2>
+        <div class="btns" style="margin-top:0">
+          <button type="button" class="primary" id="pdfBtn">Download PDF to print</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <ul class="tips">
+          <li>Print the PDF on A4 card (250 to 300gsm) at 100% or “actual size”.</li>
+          <li>Thin grey lines mark where to cut. Use a trimmer or guillotine.</li>
+          <li>The sheet below shows exactly what will print.</li>
+        </ul>
+        <div class="sheets" id="sheets"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  var KEY="gallery-labels-v1";
+  var LAYOUTS={
+    std:{w:90,h:55,cols:2,rows:5},
+    large:{w:90,h:70,cols:2,rows:4},
+    small:{w:60,h:40,cols:3,rows:7}
+  };
+  var EXAMPLES=[
+    {id:"e1",artist:"Example Artist",title:"Estuary at First Light",year:"2025",medium:"Oil on canvas",size:"60 × 80 cm",price:"1200",note:"",copies:1,sold:false},
+    {id:"e2",artist:"Example Artist",title:"Cwm Slate",year:"2024",medium:"Oil on board",size:"30 × 40 cm",price:"450",note:"Limited edition print 12/50",copies:1,sold:false},
+    {id:"e3",artist:"Sample Painter",title:"Harbour Wall, Evening",year:"2023",medium:"Acrylic on panel",size:"45 × 45 cm",price:"POA",note:"",copies:1,sold:true}
+  ];
+  var state={items:[],sel:null,editing:null,examples:false,layout:"std"};
+  var $=function(id){return document.getElementById(id)};
+  var pageCache=[];
+
+  function load(){
+    try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);state.items=o.items||[];state.layout=o.layout||"std";state.examples=false;return;}}catch(e){}
+    state.items=EXAMPLES.map(function(x){return Object.assign({},x)});state.examples=true;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({items:state.items,layout:state.layout}))}catch(e){}}
+
+  function priceText(it){
+    if(it.sold)return"Sold";
+    var p=(it.price||"").trim();
+    if(!p)return"";
+    if(/^\d+(\.\d+)?$/.test(p)){var n=parseFloat(p);return"£"+n.toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
+    return p;
+  }
+
+  /* Draw one label. Coordinates are in millimetres; canvas is scaled to 300 dpi. */
+  function drawLabel(canvas,L,it){
+    var k=300/25.4, s=Math.min(L.w/90,L.h/55);
+    canvas.width=Math.round(L.w*k);canvas.height=Math.round(L.h*k);
+    var c=canvas.getContext("2d");
+    c.setTransform(k,0,0,k,0,0);
+    c.fillStyle="#ffffff";c.fillRect(0,0,L.w,L.h);
+    var pad=7*s, maxW=L.w-2*pad, y=pad;
+    c.textBaseline="alphabetic";c.fillStyle="#1d1b19";
+    function wrap(text,max){
+      var words=String(text).split(/\s+/),lines=[],cur="";
+      words.forEach(function(w){var t=cur?cur+" "+w:w;if(c.measureText(t).width>max&&cur){lines.push(cur);cur=w}else cur=t});
+      if(cur)lines.push(cur);return lines;
+    }
+    if(it.artist){
+      c.font="500 "+(3.6*s)+"px Jost, Arial, sans-serif";
+      if("letterSpacing" in c)c.letterSpacing=(0.35*s)+"px";
+      y+=3.6*s;c.fillText(String(it.artist).toUpperCase(),pad,y,maxW);
+      if("letterSpacing" in c)c.letterSpacing="0px";
+      y+=2.6*s;
+    }
+    c.font="italic 600 "+(6.4*s)+"px 'Cormorant Garamond', Georgia, serif";
+    wrap(it.title||"",maxW).slice(0,3).forEach(function(line){y+=6.6*s;c.fillText(line,pad,y)});
+    y+=3.2*s;
+    c.fillStyle="#57524b";c.font="400 "+(3.5*s)+"px Jost, Arial, sans-serif";
+    var line1=[it.medium,it.year].filter(Boolean).join(", ");
+    [line1,it.size,it.note].filter(Boolean).forEach(function(t){
+      wrap(t,maxW).slice(0,2).forEach(function(l){y+=4.6*s;c.fillText(l,pad,y)});
+    });
+    var pt=priceText(it);
+    if(pt){
+      c.fillStyle=it.sold?"#a4452c":"#1d1b19";
+      c.font="500 "+(5*s)+"px Jost, Arial, sans-serif";
+      c.fillText(pt,pad,L.h-pad,maxW);
+    }
+  }
+
+  function fontsReady(){
+    var text=state.items.map(function(i){return[i.artist,i.title,i.medium,i.size,i.note,i.year,i.price].join(" ")}).join(" ")+" £ŵŷâêîôûäëïöüáéíóú";
+    var jobs=["500 20px Jost","400 20px Jost","italic 600 20px 'Cormorant Garamond'"].map(function(f){return document.fonts.load(f,text)});
+    return Promise.all(jobs).catch(function(){});
+  }
+
+  function renderPreview(){
+    var it=state.items.filter(function(i){return i.id===state.sel})[0]||state.items[0];
+    var cv=$("preview"),L=LAYOUTS[state.layout];
+    if(!it){cv.width=10;cv.height=10;return}
+    fontsReady().then(function(){drawLabel(cv,L,it)});
+  }
+
+  function renderRows(){
+    var ul=$("rows");ul.textContent="";
+    $("exTag").hidden=!state.examples;
+    $("count").textContent=state.items.length+(state.items.length===1?" artwork":" artworks");
+    if(!state.items.length){var e=document.createElement("li");e.className="empty";e.textContent="No artworks yet. Fill in the form above and choose Add to list.";ul.appendChild(e);return}
+    state.items.forEach(function(it){
+      var li=document.createElement("li");li.className="row"+(it.id===state.sel?" sel":"");
+      var box=document.createElement("div");
+      var t=document.createElement("div");t.className="t";t.textContent=it.title||"(untitled)";
+      var m=document.createElement("div");m.className="m";
+      m.textContent=[it.artist,priceText(it)].filter(Boolean).join("  ·  ");
+      box.appendChild(t);box.appendChild(m);li.appendChild(box);
+      var ctl=document.createElement("div");ctl.className="ctl";
+      var cp=document.createElement("label");cp.className="cp";cp.textContent="Copies";
+      var inp=document.createElement("input");inp.type="number";inp.min="0";inp.max="20";inp.value=it.copies;inp.id="cp-"+it.id;
+      inp.addEventListener("change",function(){it.copies=Math.max(0,Math.min(20,parseInt(inp.value,10)||0));save();renderSheets()});
+      cp.setAttribute("for",inp.id);
+      var wrapCp=document.createElement("div");wrapCp.className="cp";wrapCp.appendChild(cp);wrapCp.appendChild(inp);
+      var show=mk("Preview",function(){state.sel=it.id;renderRows();renderPreview()});
+      var ed=mk("Edit",function(){startEdit(it)});
+      var del=mk("Delete",function(){state.items=state.items.filter(function(x){return x.id!==it.id});if(state.editing===it.id)stopEdit();state.examples=false;save();renderRows();renderPreview();renderSheets()});
+      del.className+=" danger";
+      ctl.appendChild(wrapCp);ctl.appendChild(show);ctl.appendChild(ed);ctl.appendChild(del);
+      li.appendChild(ctl);ul.appendChild(li);
+    });
+  }
+  function mk(txt,fn){var b=document.createElement("button");b.type="button";b.className="small";b.textContent=txt;b.addEventListener("click",fn);return b}
+
+  var F=["artist","title","year","price","medium","size","note"];
+  function startEdit(it){
+    state.editing=it.id;
+    F.forEach(function(f){$("f-"+f).value=it[f]||""});
+    $("f-copies").value=it.copies;$("f-sold").checked=!!it.sold;
+    $("formTitle").textContent="Edit artwork";$("saveBtn").textContent="Save changes";$("cancelBtn").hidden=false;
+    $("form").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function stopEdit(){
+    state.editing=null;$("form").reset();$("f-copies").value=1;
+    $("formTitle").textContent="Add an artwork";$("saveBtn").textContent="Add to list";$("cancelBtn").hidden=true;
+  }
+  $("cancelBtn").addEventListener("click",stopEdit);
+  $("form").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var data={};F.forEach(function(f){data[f]=$("f-"+f).value.trim()});
+    data.copies=Math.max(0,Math.min(20,parseInt($("f-copies").value,10)||0));
+    data.sold=$("f-sold").checked;
+    if(state.examples){state.items=[];state.examples=false}
+    if(state.editing){
+      var it=state.items.filter(function(x){return x.id===state.editing})[0];
+      if(it)Object.assign(it,data);state.sel=state.editing;
+    }else{
+      data.id="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      state.items.push(data);state.sel=data.id;
+    }
+    stopEdit();save();renderRows();renderPreview();renderSheets();
+  });
+  $("clearBtn").addEventListener("click",function(){
+    if(!state.items.length)return;
+    if($("clearBtn").dataset.arm!=="1"){$("clearBtn").dataset.arm="1";$("clearBtn").textContent="Tap again to clear all";setTimeout(function(){$("clearBtn").dataset.arm="0";$("clearBtn").textContent="Clear all"},3000);return}
+    $("clearBtn").dataset.arm="0";$("clearBtn").textContent="Clear all";
+    state.items=[];state.examples=false;state.sel=null;stopEdit();save();renderRows();renderPreview();renderSheets();
+  });
+  $("layout").addEventListener("change",function(){state.layout=$("layout").value;save();renderPreview();renderSheets()});
+
+  /* Build the sheet pages as images, one A4 page per canvas, at 150 dpi for the on-screen preview. */
+  function labelList(){
+    var out=[];state.items.forEach(function(it){for(var i=0;i<it.copies;i++)out.push(it)});return out;
+  }
+  var renderToken=0;
+  function renderSheets(){
+    var token=++renderToken,L=LAYOUTS[state.layout],per=L.cols*L.rows,list=labelList();
+    var host=$("sheets");host.textContent="";pageCache=[];
+    if(!list.length){var p=document.createElement("p");p.className="note";p.textContent="Set at least one artwork to 1 or more copies to see a sheet.";host.appendChild(p);return}
+    fontsReady().then(function(){
+      if(token!==renderToken)return;
+      var tmp=document.createElement("canvas"),imgCache={};
+      var pages=Math.ceil(list.length/per);
+      var mx=(210-L.cols*L.w)/2,my=(297-L.rows*L.h)/2;
+      for(var p=0;p<pages;p++){
+        var pg=document.createElement("canvas");var pk=150/25.4;
+        pg.width=Math.round(210*pk);pg.height=Math.round(297*pk);
+        var c=pg.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,pg.width,pg.height);
+        var cells=[];
+        list.slice(p*per,(p+1)*per).forEach(function(it,idx){
+          var col=idx%L.cols,row=Math.floor(idx/L.cols);
+          var x=mx+col*L.w,y=my+row*L.h;
+          if(!imgCache[it.id]){drawLabel(tmp,L,it);imgCache[it.id]={jpg:tmp.toDataURL("image/jpeg",0.95),el:(function(){var cc=document.createElement("canvas");cc.width=tmp.width;cc.height=tmp.height;cc.getContext("2d").drawImage(tmp,0,0);return cc})()}}
+          c.drawImage(imgCache[it.id].el,x*pk,y*pk,L.w*pk,L.h*pk);
+          c.strokeStyle="#bdb7ad";c.lineWidth=1;c.strokeRect(x*pk,y*pk,L.w*pk,L.h*pk);
+          cells.push({key:it.id,x:x,y:y,jpg:imgCache[it.id].jpg});
+        });
+        pageCache.push(cells);
+        var fig=document.createElement("figure"),img=document.createElement("img"),cap=document.createElement("figcaption");
+        img.src=pg.toDataURL("image/png");img.alt="Label sheet "+(p+1)+" of "+pages;
+        cap.textContent="Sheet "+(p+1)+" of "+pages+" (A4)";
+        fig.appendChild(img);fig.appendChild(cap);host.appendChild(fig);
+      }
+    });
+  }
+
+  /* PDF download */
+  function saveBlob(blob,name){
+    var url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1000);
+  }
+  function setStatus(msg,err){var s=$("status");s.textContent=msg;s.className="status"+(err?" err":"")}
+  $("pdfBtn").addEventListener("click",function(){
+    if(!pageCache.length){setStatus("Add at least one artwork with 1 or more copies first.",true);return}
+    if(!window.jspdf){setStatus("The PDF tool did not load. Check your connection and reload the page.",true);return}
+    var L=LAYOUTS[state.layout],doc=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+    pageCache.forEach(function(cells,pi){
+      if(pi>0)doc.addPage();
+      cells.forEach(function(cl){
+        doc.addImage(cl.jpg,"JPEG",cl.x,cl.y,L.w,L.h,cl.key+state.layout);
+        doc.setDrawColor(190);doc.setLineWidth(0.1);doc.rect(cl.x,cl.y,L.w,L.h);
+      });
+    });
+    var blob=doc.output("blob");
+    try{saveBlob(blob,"gallery-labels.pdf");setStatus("PDF downloaded. Print it at 100% on A4 card.")}
+    catch(e){setStatus("The PDF could not be saved. Try again.",true)}
+  });
+
+  load();
+  $("layout").value=state.layout;
+  state.sel=state.items[0]&&state.items[0].id;
+  renderRows();renderPreview();renderSheets();
+})();
+</script>
+</body>
+</html>
